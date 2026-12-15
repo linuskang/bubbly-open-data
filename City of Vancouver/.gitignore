@@ -1,0 +1,4 @@
+*.json
+*.kml
+*.KML
+__pycache__
