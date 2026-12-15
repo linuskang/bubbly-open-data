@@ -1,19 +1,19 @@
 # Brisbane City Council
 
-``addedBy: Brisbane City Council``
+`addedBy: Brisbane City Council`
 
 Last updated on Bubbly: **13/12/2026**
 
 https://data.brisbane.qld.gov.au/explore/dataset/park-drinking-fountain-tap-locations/
 
-Export as WGS84 (EPSG:4326), as a flat format json file
+Export as WGS84 (EPSG:4326), as a flat format JSON file.
 
 ## Generate add and delete files
 
 Run this from the `Brisbane City Council` directory:
 
 ```powershell
-py generate_migration.py
+python generate_migration.py
 ```
 
 The script automatically detects the latest `bubbly-existing-<DATE>.json` file
@@ -27,7 +27,23 @@ Matching only considers existing records with `addedBy: "Brisbane City Council"`
 (any other records are left untouched) and uses exact coordinates, same-park
 records within 20 metres, or any record within 3 metres. Small coordinate shifts
 (<= 20 metres) with no name/description change are ignored. Matched records with
-custom user edits (`amenities`, `image`, or `updatedAt != createdAt`) are
-preserved untouched. All other name/description updates and same-park
+custom user edits (`amenities` other than `{}`, `image`, or `updatedAt != createdAt`)
+are preserved untouched. All other name/description updates and same-park
 relocations (20–50 metres) are synced via `delete` + `add` while preserving
-`image`, `amenities`, `approved`, and `createdAt`.
+`image`, `amenities`, `approved`, and `createdAt`. New records default to
+`approved: true`, `amenities: "{}"`, and `region: "Brisbane"`.
+
+## Apply migration to PostgreSQL
+
+Configure `DATABASE_URL` (and optionally `TARGET_TABLE`) in the root `.env`
+file, then run from the `Brisbane City Council` directory:
+
+```powershell
+python apply_migration.py
+```
+
+The script automatically detects the latest `delete-<DATE>.json` and
+`add-<DATE>.json` files (or uses `--date <DATE>`), defaults to a dry run
+(rolls back after verifying), and executes deletes, inserts, and `id` sequence
+sync inside a single transaction. Optional flags: `--date <DATE>`,
+`--table <TABLE>`, `--dry-run`, `--commit`, `--yes`.
